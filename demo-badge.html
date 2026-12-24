@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge reference - Abdo demo (CSS verbatim)</title>
+<style> 
+/* ====== Ø£ÙÙØ§Ù Ø§ÙØªØµÙÙÙØ§Øª (ÙÙ ÙÙÙ square tint Ø§ÙØ­Ø±ÙÙØ© ÙÙ analysis.css) ====== */ 
+:root{ 
+  --color-classification-brilliant:#26C2A3; 
+  --color-classification-great:#5C8BB0;   /* rgba(92,139,176) â greatfind */ 
+  --color-classification-excellent:#5C8BB0; 
+  --color-classification-best:#97BD4D;    /* rgba(151,189,77) â bestmove */ 
+  --color-classification-good:#95BB4A; 
+  --color-classification-miss:#FF7769;    /* rgba(255,119,105) */ 
+  --color-classification-inaccuracy:#F7C045; /* rgba(247,192,69) */ 
+  --color-classification-mistake:#E58F2A;    /* rgba(229,143,42) */ 
+  --color-classification-blunder:#CA3431;    /* rgba(202,52,49) */ 
+  --color-classification-skill:#008CD1; 
+  --color-purple-300:#7A66F4; 
+  --board-light:#EBECD0; 
+  --board-dark:#739552; 
+  --arrow-color:rgba(227,176,70,.88); 
+} 
+*{box-sizing:border-box} 
+body{margin:0;background:#262421;color:#E8E6E1;font-family:'Montserrat','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:18px 12px 30px} 
+h1{font-size:19px;font-weight:700;margin:4px 0 2px;color:#fff} 
+.sub{font-size:12.5px;color:#9E9C9A;margin-bottom:14px} 
+.sub b{color:#7FA650} 
+ 
+/* ===================== Ø§ÙÙÙØ­Ø© ===================== */ 
+.board-wrap{position:relative;width:560px;height:560px;user-select:none;box-shadow:0 8px 24px rgba(0,0,0,.5)} 
+.board{position:absolute;inset:0} 
+.sq{position:absolute;width:12.5%;height:12.5%} 
+.sq.light{background:var(--board-light)} 
+.sq.dark{background:var(--board-dark)} 
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none;z-index:2} 
+.coord.rank{top:3px;left:4px} 
+.coord.file{bottom:2px;right:5px} 
+.coord.on-dark{color:rgba(235,236,208,.72)} 
+.coord.on-light{color:rgba(115,149,82,.85)} 
+ 
+.pieces{position:absolute;inset:0;z-index:1;pointer-events:none} 
+.piece{position:absolute;width:12.5%;height:12.5%;transition:transform .18s ease} 
+.piece svg{width:100%;height:100%;display:block} 
+ 
+svg.arrows-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none} 
+ 
+.effects{position:absolute;inset:0;pointer-events:none;z-index:3} 
+ 
+/* ================================================================== 
+   ÙØªÙØ© animated-effect â ÙÙØ³ØªØ®Ø±Ø¬Ø© Ø­Ø±ÙÙØ§Ù ÙÙ analysis.css Ø§ÙØ®Ø§Øµ Ø¨Ù chess.com 
+   (Ø§ÙÙØªØºÙØ±Ø§ØªØ Ø§ÙÙØ¯Ø¯Ø Ø§ÙÙÙØ­ÙÙØ§ØªØ ÙØ§ÙÙ keyframes ÙÙØ§ ÙÙ ÙÙ Ø§ÙØ£ØµÙ) 
+   ================================================================== */ 
+.animated-effect,.static-badge{ 
+  --first-step-duration:.3s;--second-step-duration:.3s;--delay:.7s; 
+  --square-alpha:.8;--icon-bg-scale:1; 
+  --y-position:calc(0% + var(--inset-y-factor)); 
+  --x-position:calc(100% + var(--inset-x-factor)); 
+  --text-x-position:var(--x-position); 
+  --text-y-position:var(--y-position); 
+  --text-line-height:calc(var(--line-height-ratio)*var(--square-size)); 
+  --icon-starting-y:62.5%; 
+  --text-translate-x:-50%;--text-translate-y:-50%; 
+  --icon-bg-translate-x:-50%;--icon-bg-translate-y:-50%; 
+  --icon-translate-x:-50%;--icon-translate-y:-50%; 
+  --text-transform-origin:center center;
+--inset-x-factor:-5%;--inset-y-factor:5%; 
+  --font-size-ratio:calc(18/82.5); 
+  --line-height-ratio:calc(30/82.5); 
+  --padding-ratio:calc(14/82.5); 
+  --target-icon-size:20%;       /* ØªØ¶Ø¨Ø·ÙØ§ Ø§ÙØ¬Ø§ÙØ³ÙØ±Ø¨Øª = ÙØµÙ ÙØ·Ø± Ø§ÙØ¯Ø§Ø¦Ø±Ø© (40% ÙÙ Ø§ÙÙØ±Ø¨Ø¹) */ 
+  --target-opacity:1; 
+} 
+/* Ø­Ø§ÙØ§Øª Ø§ÙØªØ²Ø§ÙÙ ÙÙ Ø­ÙØ§Ù Ø§ÙÙÙØ­Ø© (ÙÙ Ø§ÙØ£ØµÙ) */ 
+.animated-effect.tuck-top,.static-badge.tuck-top{ 
+  --y-position:calc(0% + var(--target-icon-size)); 
+  --inset-y-factor:0%; 
+  --half-text-line-height:calc(var(--text-line-height)/2); 
+  --text-y-position:calc(calc(var(--y-position) - var(--target-icon-size)) + var(--half-text-line-height)); 
+} 
+.animated-effect.tuck-right,.static-badge.tuck-right{ 
+  --x-position:calc(100% - var(--target-icon-size)); 
+  --inset-x-factor:0%; 
+  --text-translate-x:-100%; 
+  --text-transform-origin:100% center; 
+  --text-x-position:calc(var(--x-position) + var(--target-icon-size)); 
+} 
+.animated-effect{ 
+  background-clip:content-box;bottom:100%;box-sizing:border-box;color:#000; 
+  height:12.5%;left:0;pointer-events:none;position:absolute;top:0;width:12.5%; 
+} 
+.animated-effect:not(.below-piece){z-index:1} 
+ 
+/* ÙÙÙ Ø§ÙÙØµ/Ø§ÙØ£ÙÙÙÙØ© Ø­Ø³Ø¨ Ø§ÙØªØµÙÙÙ (ÙÙ Ø§ÙØ£ØµÙ) */ 
+.animated-effect.brilliant{color:var(--color-classification-brilliant)} 
+.animated-effect.greatfind{color:var(--color-classification-great)} 
+.animated-effect.good{color:var(--color-classification-good)} 
+.animated-effect.inaccuracy{color:var(--color-classification-inaccuracy)} 
+.animated-effect.mistake{color:var(--color-classification-mistake)} 
+.animated-effect.blunder{color:var(--color-classification-blunder)} 
+.animated-effect.stalemate,.animated-effect.drawwhite,.animated-effect.drawblack{color:#555351} 
+.animated-effect.resignwhite,.animated-effect.resignblack,.animated-effect.mate, 
+.animated-effect.checkmateblack,.animated-effect.checkmatewhite,.animated-effect.timeoutblack, 
+.animated-effect.timeoutwhite,.animated-effect.bughouseblack,.animated-effect.bughousewhite, 
+.animated-effect.abandon{color:#e02828} 
+.animated-effect.winner{color:#83b84f} 
+.animated-effect.bestmove{color:var(--color-classification-best)} 
+.animated-effect.miss{color:var(--color-classification-miss)} 
+.animated-effect.skills{color:var(--color-classification-skill,#008CD1)} 
+.animated-effect.tricky{color:var(--color-purple-300,#7A66F4)} 
+ 
+/* Ø§ÙÙÙØµÙ Ø§ÙØ£Ø¨ÙØ¶ â ÙÙÙ Ø­Ø±ÙÙØ© ÙÙ Ø§ÙØ£ØµÙ */ 
+.animated-effect .text{ 
+  animation-delay:0s,calc(var(--first-step-duration) + var(--delay)); 
+  animation-duration:var(--first-step-duration),var(--second-step-duration); 
+  animation-fill-mode:forwards;animation-name:slidein,textshrink; 
+  background-color:#fff;border-radius:500px;box-shadow:0 1px #00000059; 
+  font-size:calc(var(--font-size-ratio)*var(--square-size));font-weight:700; 
+  left:var(--text-x-position);line-height:var(--text-line-height); 
+  padding:0 calc(var(--padding-ratio)*var(--square-size)); 
+  pointer-events:none;position:absolute; 
+  transform:translate(var(--text-translate-x),var(--text-translate-y)); 
+  transform-origin:var(--text-transform-origin); 
+  transition-timing-function:cubic-bezier(0,0,.2,1),cubic-bezier(.42,0,.58,1); 
+  white-space:nowrap;direction:ltr;z-index:1; 
+} 
+/* Ø§ÙØ£ÙÙÙÙØ© Ø§ÙÙØ¨ÙØ±Ø© Ø§ÙØªÙ ØªÙÙÙ Ø«Ù ØªÙØ²ÙÙ ÙÙØ²Ø§ÙÙØ© â ÙÙÙ Ø­Ø±ÙÙØ© */ 
+.animated-effect .icon{ 
+  animation-delay:0s,calc(var(--first-step-duration) + var(--delay)); 
+  animation-duration:var(--first-step-duration),var(--second-step-duration); 
+  animation-fill-mode:forwards;animation-name:fadeingrow,slidecorner; 
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)); 
+  left:50%;position:absolute;top:var(--icon-starting-y); 
+  transform:translate(-50%,-50%); 
+  transition-timing-function:cubic-bezier(0,0,.2,1),cubic-bezier(.42,0,.58,1); 
+  z-index:2; 
+} 
+.animated-effect .icon svg,.static-badge .icon svg{display:block;height:calc(var(--square-size)*.55);fill:#fff}
+/* Ø§ÙØ¯Ø§Ø¦Ø±Ø© Ø§ÙÙÙÙÙØ© Ø§ÙØªÙ ØªÙÙØ¬Ø± ÙÙ Ø§ÙØ²Ø§ÙÙØ© â ÙÙÙ Ø­Ø±ÙÙØ© */ 
+.animated-effect .icon-background{ 
+  animation-delay:calc(var(--first-step-duration) + var(--delay)); 
+  animation-duration:var(--second-step-duration); 
+  animation-fill-mode:forwards;animation-name:iconbackground; 
+  background-color:#000;border-radius:50%;box-shadow:0 1px #00000059; 
+  font-weight:700;left:var(--x-position);opacity:0;pointer-events:none; 
+  position:absolute;top:var(--y-position); 
+  transform:translate(var(--icon-bg-translate-x),var(--icon-bg-translate-y)) scale(var(--icon-bg-scale)); 
+  transition-timing-function:cubic-bezier(0,0,.2,1),cubic-bezier(.42,0,.58,1); 
+  z-index:1; 
+} 
+/* ØªØ¸ÙÙÙ Ø§ÙÙØ±Ø¨Ø¹ â ÙÙÙ rgba Ø­Ø±ÙÙØ© ÙÙ Ø§ÙØ£ØµÙ */ 
+.animated-effect .square{ 
+  animation-delay:0s,calc(var(--first-step-duration) + var(--delay)); 
+  animation-duration:var(--first-step-duration),var(--second-step-duration); 
+  animation-fill-mode:forwards;animation-name:squarefadein,squarefadeout; 
+  background-color:#000;height:100%;position:absolute;width:100%; 
+} 
+.animated-effect .square.brilliant{background-color:rgba(27,172,166,var(--square-alpha))} 
+.animated-effect .square.greatfind{background-color:rgba(92,139,176,var(--square-alpha))} 
+.animated-effect .square.good{background-color:rgba(149,187,74,var(--square-alpha))} 
+.animated-effect .square.inaccuracy{background-color:rgba(247,192,69,var(--square-alpha))} 
+.animated-effect .square.mistake{background-color:rgba(229,143,42,var(--square-alpha))} 
+.animated-effect .square.blunder{background-color:rgba(202,52,49,var(--square-alpha))} 
+.animated-effect .square.stalemate,.animated-effect .square.drawwhite,.animated-effect .square.drawblack{background-color:rgba(85,83,81,var(--square-alpha))} 
+.animated-effect .square.resignblack,.animated-effect .square.resignwhite,.animated-effect .square.mate, 
+.animated-effect .square.checkmateblack,.animated-effect .square.checkmatewhite,.animated-effect .square.timeoutblack, 
+.animated-effect .square.timeoutwhite,.animated-effect .square.bughouseblack,.animated-effect .square.bughousewhite, 
+.animated-effect .square.abandon{background-color:rgba(224,40,40,var(--square-alpha))} 
+.animated-effect .square.winner{background-color:rgba(131,184,79,var(--square-alpha))} 
+.animated-effect .square.bestmove{background-color:rgba(151,189,77,var(--square-alpha))} 
+.animated-effect .square.miss{background-color:rgba(255,119,105,var(--square-alpha))} 
+.animated-effect .square.skills{background-color:rgba(0,140,209,var(--square-alpha))} 
+.animated-effect .square.tricky{background-color:rgba(122,102,244,var(--square-alpha))} 
+.animated-effect.fade-out{animation-duration:.3s;animation-fill-mode:forwards;animation-name:fade-out-animation;animation-timing-function:cubic-bezier(0,0,.4,1)} 
+ 
+/* Ø§ÙØ¥Ø·Ø§Ø±Ø§Øª Ø§ÙÙÙØªØ§Ø­ÙØ© â Ø­Ø±ÙÙØ© ÙÙ Ø§ÙØ£ØµÙ */ 
+@keyframes slidein{0%{opacity:0;top:calc(var(--text-y-position) + 20%)}to{opacity:1;top:var(--text-y-position)}} 
+@keyframes fadeingrow{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}} 
+@keyframes slidecorner{0%{left:50%;top:var(--icon-starting-y);transform:translate(-50%,-50%)}to{left:var(--x-position);top:calc(var(--y-position) + 1%);transform:translate(var(--icon-translate-x),var(--icon-translate-y)) scale(.55)}} 
+@keyframes textshrink{0%{opacity:1;transform:translate(var(--text-translate-x),var(--text-translate-y))}to{opacity:0;transform:translate(var(--text-translate-x),var(--text-translate-y)) scaleX(0)}} 
+@keyframes iconbackground{0%{opacity:0;padding:var(--target-icon-size) 40%}to{opacity:1;padding:var(--target-icon-size)}} 
+@keyframes squarefadein{0%{opacity:0}to{opacity:var(--target-opacity)}} 
+@keyframes squarefadeout{0%{opacity:var(--target-opacity)}to{opacity:0}} 
+@keyframes fade-out-animation{0%{opacity:1}to{opacity:0}}
+@keyframes fade-in-animation{0%{opacity:0}to{opacity:1}} 
+ 
+/* Ø®ÙÙÙØ© Ø§ÙØ¯Ø§Ø¦Ø±Ø©/Ø§ÙÙÙØ§Ø· Ø¨ÙÙÙ Ø§ÙØªØµÙÙÙ â Ø­Ø±ÙÙØ© ÙÙ Ø§ÙØ£ØµÙ (+ good ÙÙØ¥Ø¨ÙØ§Ù) */ 
+.brilliant.icon-background,.brilliant.flying-points{background-color:var(--color-classification-brilliant)} 
+.greatfind.icon-background,.greatfind.flying-points{background-color:var(--color-classification-great)} 
+.good.icon-background,.good.flying-points{background-color:var(--color-classification-good)} 
+.bestmove.icon-background,.bestmove.flying-points{background-color:var(--color-classification-best)} 
+.inaccuracy.icon-background,.inaccuracy.flying-points{background-color:var(--color-classification-inaccuracy)} 
+.mistake.icon-background,.mistake.flying-points{background-color:var(--color-classification-mistake)} 
+.blunder.icon-background,.blunder.flying-points{background-color:var(--color-classification-blunder)} 
+.miss.icon-background,.miss.flying-points{background-color:var(--color-classification-miss)} 
+.skills.icon-background,.skills.flying-points{background-color:var(--color-classification-skill,#008CD1)} 
+.tricky.icon-background,.tricky.flying-points{background-color:var(--color-purple-300,#7A66F4)} 
+.stalemate.icon-background,.stalemate.flying-points,.drawwhite.icon-background,.drawwhite.flying-points, 
+.drawblack.icon-background,.drawblack.flying-points{background-color:#555351} 
+ 
+/* Ø§ÙØ´Ø§Ø±Ø© Ø§ÙØ³Ø§ÙÙØ© (Ø§ÙØ­Ø§ÙØ© Ø§ÙÙÙØ§Ø¦ÙØ© Ø§ÙÙØ·Ø§Ø¨ÙØ© ÙÙØ§ ÙØ¨ÙÙ Ø¨Ø¹Ø¯ Ø§ÙØ£ÙÙÙÙØ´Ù ÙÙ Ø§ÙØ£ØµÙ) */ 
+.static-badge{height:12.5%;left:0;top:0;pointer-events:none;position:absolute;width:12.5%;z-index:1} 
+.static-badge.fade-in{animation:fade-in-animation .15s cubic-bezier(0,0,.4,1) forwards} 
+.static-badge .icon-background{border-radius:50%;box-shadow:0 1px #00000059;left:var(--x-position);opacity:1;padding:var(--target-icon-size);position:absolute;top:var(--y-position);transform:translate(-50%,-50%) scale(var(--icon-bg-scale))} 
+.static-badge .icon{filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));left:var(--x-position);position:absolute;top:calc(var(--y-position) + 1%);transform:translate(-50%,-50%) scale(.55);z-index:2} 
+ 
+/* ===================== Ø£Ø²Ø±Ø§Ø± Ø§ÙØªØ­ÙÙ ===================== */ 
+.controls{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center} 
+.controls button{background:#3D3A37;color:#E8E6E1;border:1px solid #55524E;border-radius:8px;padding:8px 16px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s} 
+.controls button:hover{background:#4A4744} 
+.controls button.primary{background:#7FA650;border-color:#7FA650;color:#fff} 
+.controls button.primary:hover{background:#8FB45E} 
+ 
+/* ÙÙØ­Ø© Ø§ÙÙÙÙ Ø§ÙÙØ³ØªØ®Ø±Ø¬Ø© */ 
+.params{margin-top:18px;background:#312E2B;border:1px solid #45423E;border-radius:10px;padding:12px 16px;font-size:12px;color:#B8B6B2;max-width:560px} 
+.params h3{margin:0 0 8px;font-size:13px;color:#fff} 
+.params td{padding:2.5px 10px 2.5px 0;direction:ltr;text-align:left} 
+.params .k{color:#7FA650;font-weight:700} 
+</style>
+</head>
+<body>
+<h1>Badge reference</h1>
+<div class="sub">his CSS verbatim; driver rebuilt because the paste lost its backticks</div>
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+  <div class="pieces" id="pieces"></div>
+  <svg class="arrows-svg" id="arrowsSvg" viewBox="0 0 560 560" preserveAspectRatio="none"></svg>
+  <div class="effects" id="effects"></div>
+</div>
+
+<script>
+const SQ=70;
+let flipped=true;
+const GLYPH_BANG='<svg viewBox="0 0 24 40"><rect x="7" y="1.5" width="10" height="23" rx="5"/><circle cx="12" cy="33.2" r="5.2"/></svg>';
+const PIECES={g1:'wK', g8:'bK', d5:'wP', e5:'bN', d6:'bP', d7:'bP', c7:'bP'};
+const UNI={wK:'\u2654',bK:'\u265A',wP:'\u2659',bN:'\u265E',bP:'\u265F'};
+const boardEl=document.getElementById('board');
+const piecesEl=document.getElementById('pieces');
+const effectsEl=document.getElementById('effects');
+const arrowsEl=document.getElementById('arrowsSvg');
+function sqXY(sq){const f='abcdefgh'.indexOf(sq[0]), r=+sq[1]; return flipped?{col:7-f,row:r-1}:{col:f,row:8-r};}
+function sqColor(f,r){return (f+r)%2===1?'dark':'light';}
+function renderBoard(){
+  let html='';
+  for(let r=1;r<=8;r++) for(let f=0;f<8;f++){
+    const {col,row}=flipped?{col:7-f,row:r-1}:{col:f,row:8-r};
+    html+=`<div class="sq ${sqColor(f,r)}" style="left:${col*12.5}%;top:${row*12.5}%"></div>`;
+  }
+  for(let row=0;row<8;row++){
+    const rank=flipped?row+1:8-row;
+    html+=`<div class="coord rank" style="top:${row*12.5}%;left:2px">${rank}</div>`;
+  }
+  for(let col=0;col<8;col++){
+    const file=flipped?'hgfedcba'[col]:'abcdefgh'[col];
+    html+=`<div class="coord file" style="left:calc(${col*12.5}% + 4px);bottom:2px">${file}</div>`;
+  }
+  boardEl.innerHTML=html;
+}
+function renderPieces(){
+  let html='';
+  for(const [sq,type] of Object.entries(PIECES)){
+    const {col,row}=sqXY(sq);
+    const col_=type[0]==='w'?'#FBFAF4':'#3A3833';
+    html+=`<div class="piece" style="left:${col*12.5}%;top:${row*12.5}%;display:flex;align-items:center;justify-content:center;font-size:${SQ*0.82}px;line-height:1;color:${col_};text-shadow:0 1px 2px rgba(0,0,0,.5)">${UNI[type]}</div>`;
+  }
+  piecesEl.innerHTML=html;
+}
+function edgeClasses(col,row){return (row===0?' tuck-top':'')+(col===7?' tuck-right':'');}
+function setVars(el){el.style.setProperty('--square-size',SQ+'px');el.style.setProperty('--target-icon-size','20%');el.style.setProperty('--target-opacity','1');}
+function place(el,col,row){el.style.left=col*12.5+'%';el.style.top=row*12.5+'%';}
+function clearEffects(){effectsEl.innerHTML='';}
+function playBadge(sq,cls,label,glyph){
+  const {col,row}=sqXY(sq);
+  const el=document.createElement('div');
+  el.className='animated-effect '+cls+edgeClasses(col,row);
+  place(el,col,row); setVars(el);
+  el.innerHTML=`<div class="square ${cls}"></div>
+    <div class="icon-background ${cls}"></div>
+    <div class="icon">${GLYPH_BANG}</div>
+    <div class="text">${label}</div>`;
+  effectsEl.appendChild(el);
+}
+function arrow(from,to){
+  const a=sqXY(from), b=sqXY(to);
+  arrowsEl.innerHTML=`<line x1="${(a.col+.5)*12.5}%" y1="${(a.row+.5)*12.5}%" x2="${(b.col+.5)*12.5}%" y2="${(b.row+.5)*12.5}%" stroke="rgba(227,176,70,.88)" stroke-width="6" stroke-linecap="round"/>`;
+}
+function freeze(t){
+  document.querySelectorAll('.effects *').forEach(el=>{
+    const cs=getComputedStyle(el);
+    if(!cs.animationName || cs.animationName==='none') return;
+    const ds=cs.animationDelay.split(',').map(s=>parseFloat(s)*1000);
+    el.style.animationDelay=ds.map(d=>(d-t)+'ms').join(',');
+    el.style.animationPlayState='paused';
+  });
+  return t;
+}
+function reset(){
+  clearEffects();
+  playBadge('e5','greatfind','Excellent !','bang');
+}
+renderBoard(); renderPieces(); arrow('g6','e5'); reset();
+window.freezeDemo=freeze;
+window.resetDemo=reset;
+</script>
+
+</body>
+</html>
